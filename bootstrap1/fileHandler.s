@@ -32,46 +32,6 @@ resb 1 ; end of file
 
 section .text
 
-txtsearch: ; opposite of the logic used in print and println.s - txtsearch() - changed registers: rcx
-push rcx
-mov rdx, fileBuffer+1024
-
-search:
-sub rdx, 4
-
-mov ecx, dword [rdx]
-and ecx, 0x7f7f7f7f
-sub ecx, 0x01010101
-test ecx, 0x80808080
-jnz search
-
-test ecx, 0x80
-jz fourthone
-test ecx, 0x8000
-jz thirdone
-test ecx, 0x800000
-jz secondone
-; test ecx, 0x80000000
-; jz firstone
-firstone:
-; add rdx, 0
-jmp endc
-secondone:
-add rdx, 1
-jmp endc
-thirdone:
-add rdx, 2
-jmp endc
-fourthone:
-add rdx, 3
-; jmp endc
-
-endc:
-sub rdx, fileBuffer
-
-pop rcx
-ret
-
 openwrite: ; edited registers: rax, rdx, rsi
 push rax
 push rdx
@@ -91,80 +51,93 @@ pop rdx
 pop rax
 ret
 
-openread:
+openread: ; edited registers: rax, rdx, rsi
 push rax
 push rdx
 push rsi
+
 mov rax, 2
 xor rsi,rsi
 mov rdx, 644
 syscall
+
 test rax, rax
 js badfile
-mov dword [fileDescriptor], eax
+mov dword [readfileDescriptor], eax
+
 pop rsi
 pop rdx
 pop rax
 ret
 
 
-closeread:
+closeread: ; edited registers: rax, rdi
 push rax
 push rdi
+
 xor rdi, rdi
 
 mov rax, 3
-mov edi, dword [fileDescriptor]
+mov edi, dword [readfileDescriptor]
 syscall
+
 pop rdi
 pop rax
 ret
-closeWrite:
+
+closewrite: ; edited registers: rax, rdi
 push rax
 push rdi
+
 xor rdi, rdi
+
 mov rax, 3
 mov edi, dword [writefileDescriptor]
 syscall
+
 pop rdi
 pop rax
+ret
+
+readfile: ; rax is caller saved as the return value is bytes read
+push rdi
+push rsi
+push rdx
+
+; read(int filehandle, char* buffer, 1024)
+xor rax, rax 
+xor rdi, rdi
+mov edi, dword [readfileDescriptor]
+mov rsi, fileBuffer
+mov rdx, 1024
+syscall
+
+pop rdx
+pop rsi
+pop rdi
+ret
+
+writefile: ; rsi and rdx are to be edited by the caller.
+; rsi : texttowrite
+; rdx : length of texttowrite
+
+push rdi
+
+; write(int filehandle, char* writingbuffer, amountofbytestowrite)
+xor rdi, rdi
+mov edi, dword [writefileDescriptor]
+mov rax, 1
+syscall
+
+pop rdi
 ret
 
 badfile:
 mov rsi, error
 call println
 
+mov rdi, rax
 mov rax, 60
-pop rdi
 neg rdi
 syscall
 
-readfile: ; rax is caller saved
-push rdi
-push rsi
-push rdx
-xor rax, rax
-xor rdi, rdi
-mov edi, dword [fileDescriptor]
-mov rsi, fileBuffer
-mov rdx, 512
-syscall
-
-pop rdx
-pop rsi
-pop rdi
-ret
-
-writefile:
-push rdi
-push rsi
-push rdx
-mov rsi, fileBuffer
-mov edi, dword [writefileDescriptor]
-call txtsearch
-mov rax, 1
-syscall
-pop rdx
-pop rsi
-pop rdi
-ret
