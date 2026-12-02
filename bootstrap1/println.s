@@ -1,6 +1,8 @@
 global println
+
 section .text
-println:
+
+println: ; println(rsi inputstring)
 push rax
 push rdi
 push rdx

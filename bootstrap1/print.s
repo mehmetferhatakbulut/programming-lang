@@ -1,7 +1,7 @@
 global print
 section .text
 
-print:
+print: ; print(rsi inputstr)
 push rax
 push rdi
 push rdx
