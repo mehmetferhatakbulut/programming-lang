@@ -1,36 +1,50 @@
 default rel
-extern print
+
+extern println
+
 global openread
 global openwrite
-global closeWrite
+
 global writefile
-global fileBuffer
 global readfile
-global close
-global closeWrite
-global writefileDescriptor
-extern println
+
+global closeread
+global closewrite
+
+global readfileDescriptor ; file handle for the file to read 
+global writefileDescriptor ; file handle for the resulting asm output
+
+global fileBuffer
+
 section .data align=16
-error db 'File not found',10,0
+
+error db 'File not found',10,0 ; there are probably errors about file ownership aswell, but for the first bootstrap I am not going to worry about those.
 
 section .bss align=16
-fileDescriptor resd 1
+
+readfileDescriptor resd 1
+
 writefileDescriptor resd 1
-fileBuffer resb 512
-zero resb 1
+
+fileBuffer resb 1024
+
+resb 1 ; end of file 
 
 section .text
 
-txtsearch:
+txtsearch: ; opposite of the logic used in print and println.s - txtsearch() - changed registers: rcx
 push rcx
-mov rdx, fileBuffer+512
+mov rdx, fileBuffer+1024
+
 search:
 sub rdx, 4
+
 mov ecx, dword [rdx]
 and ecx, 0x7f7f7f7f
 sub ecx, 0x01010101
 test ecx, 0x80808080
 jnz search
+
 test ecx, 0x80
 jz fourthone
 test ecx, 0x8000
@@ -38,34 +52,40 @@ jz thirdone
 test ecx, 0x800000
 jz secondone
 ; test ecx, 0x80000000
+; jz firstone
 firstone:
-add rdx, 1
+; add rdx, 0
 jmp endc
 secondone:
-add rdx, 2
+add rdx, 1
 jmp endc
 thirdone:
-add rdx, 3
+add rdx, 2
 jmp endc
 fourthone:
-add rdx, 4
+add rdx, 3
+; jmp endc
+
 endc:
 sub rdx, fileBuffer
 
 pop rcx
 ret
 
-openwrite:
+openwrite: ; edited registers: rax, rdx, rsi
 push rax
 push rdx
 push rsi
+
 mov rax, 2
-mov rsi, 1101
-mov rdx, 666
+mov rsi, 1101 ; truncate (1000), create if doesn't exist (100), write (1)
+mov rdx, 666 ; read and write permissions
 syscall
+
 test rax, rax
 js badfile
 mov dword [writefileDescriptor], eax
+
 pop rsi
 pop rdx
 pop rax
@@ -88,7 +108,7 @@ pop rax
 ret
 
 
-close:
+closeread:
 push rax
 push rdi
 xor rdi, rdi
