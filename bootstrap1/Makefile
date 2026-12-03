@@ -6,7 +6,7 @@ build/%.o: %.s
 default: plang clean
 
 plang: $(SRCS)
-	ld $^ -o $@
+	ld $^ -o ./build/$@
 clean: $(SRCS)
 	rm $^
 test:
