@@ -2,10 +2,10 @@ SRCS = $(patsubst %,./build/%,$(patsubst %.s,%.o,$(shell find *.s)))
 TESTSRCS = $(subst ./test/,./build/,$(patsubst %.s,%.o,$(shell find ./test/*.s)))
 
 build/%.o: %.s
-	nasm $< -o $@ -felf64
+	nasm $< -o $@ -felf64 -g
 
 build/%.o: test/%.s
-	nasm $< -o $@ -felf64
+	nasm $< -o $@ -felf64 -g
 
 default: $(SRCS) plang clean
 test: plang-test clean 

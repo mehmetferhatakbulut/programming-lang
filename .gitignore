@@ -4,3 +4,4 @@
 *.o
 *plang*
 build
+build/*
