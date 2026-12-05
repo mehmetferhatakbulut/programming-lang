@@ -15,8 +15,7 @@ section .text
 
 _start:
 lea rdi, [lexemetable]
-mov rdi, -432798
-call itos
+
 loop:
 
 
