@@ -9,17 +9,19 @@ FNV_prime equ 0x01000193
 
 section .text
 
-fnv:; fnv(string pointer input) 
+fnv:; fnv(string input) 
 ; rax is the hash
 push rbx
 mov rax, FNV_obasis
 xor rbx, rbx
+
 loop:
 mov bl, byte [rdi]
 xor rax, rbx
 imul rax, rax, FNV_prime
 add rdi, 1
-cmp rdi, 21
+cmp byte [rdi], 21
+
 jns loop
 pop rbx
 ret

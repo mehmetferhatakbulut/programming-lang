@@ -33,6 +33,7 @@ cmp al, 0x21
 js endstrloop
 
 mov byte [ecx+stringBuffer], al
+add rsi, 1
 add ecx,1
 jmp movestrloop
 endstrloop:
