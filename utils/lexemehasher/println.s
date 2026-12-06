@@ -2,14 +2,15 @@ global println
 
 section .text
 
-println: ; void println(rdi inputstring)
+println: ; void println(rsi inputstring)
 push rax
+push rdi
 push rdx
 push rcx
-push rsi
 
 mov rax, 1
-mov rdx, rdi
+mov rdi, 1
+mov rdx, rsi
 search:
 mov ecx, dword [rdx]
 add rdx, 4
@@ -40,17 +41,14 @@ sub rdx, 4+1-4
 jmp end
 end:
 mov byte [rdx], 10
-sub rdx, rdi
-add rdx, 1
-mov rsi, 1
-xchg rdi, rsi
+sub rdx, rsi
 syscall
+add rdx, rsi
+mov byte [rdx], 0
 
-mov byte [rdx+rsi-1], 0
-
-pop rsi
 pop rcx
 pop rdx
+pop rdi
 pop rax
 ret
 
