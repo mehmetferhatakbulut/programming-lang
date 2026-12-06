@@ -1,15 +1,13 @@
 global print
 section .text
 
-print: ; print(rsi inputstr)
+print: ; print(rdi inputstr)
 push rax
-push rdi
 push rdx
 push rcx
 
 mov rax, 1
-mov rdi, 1
-mov rdx, rsi
+mov rdx, rdi
 search:
 mov ecx, dword [rdx]
 add rdx, 4
@@ -39,12 +37,11 @@ fourth:
 sub rdx, 4+1-4
 jmp end
 end:
-sub rdx, rsi
+sub rdx, rdi
 syscall
 
 pop rcx
 pop rdx
-pop rdi
 pop rax
 ret
 
