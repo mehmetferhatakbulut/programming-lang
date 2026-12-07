@@ -1,7 +1,7 @@
 default rel ; the stack is probably going to be cluttered. a One-time heap allocation for the variables' names
 
 global heapstart
-global headpend
+global heapend
 global allocate
 global free
 
