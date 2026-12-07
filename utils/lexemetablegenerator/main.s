@@ -29,7 +29,7 @@ and rax, 511 ; hash % 512
 
 mov dword [rax*4+hashmap],32
 
-cmp byte [rdi+rsi], 0
+cmp byte [rsi+lexemetable], 0
 jnz mainloop
 
 lea rdi, [hashmap]

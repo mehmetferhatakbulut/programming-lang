@@ -68,7 +68,7 @@ mov byte [rdi], al
 add rdi, 1
 sub rdx, 1
 sub rcx, 1
-jnz revert
+jg revert
 
 lea rax, [string]
 pop rcx
