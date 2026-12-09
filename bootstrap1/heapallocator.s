@@ -7,11 +7,11 @@ global free
 
 section .data
 heapstart dd 0
-heapend dd 0
+heapend dd 0 ; pretty much like a vector, keeps track of the memory space available after a write
 
 section .text
 
-allocate:
+allocate: ; heapstart and heapend get set up
 push rax
 push rdi
 
@@ -20,7 +20,8 @@ xor rdi, rdi ; get current program break
 syscall ; brk(0)
 
 lea rdi, [rax+0x5000] 
-mov dword [heapend], edi
+
+mov dword [heapend], eax
 
 mov dword [heapstart], eax ; start of the address
 mov rax, 12
