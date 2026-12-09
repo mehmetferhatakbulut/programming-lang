@@ -8,7 +8,7 @@ saveword: ;saves a word until a  space appears inside of the memory address spec
 
 push rdi
 push rsi
-savewordloop:
+savewordloop: 
 cmp byte [rdi], 0x21
 js end
 mov al, byte [rdi]
