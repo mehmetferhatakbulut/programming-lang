@@ -17,7 +17,7 @@ section .data
 lexemetable:
 db '( ) { } . , / * + - array [ ] asm int64 int32 int16 unsigned char ptr = == < <= >= > & | ^ deref while if else and or << >> " \ ', 0x27, 0
 ; there are hash collisions
-definebyte db ' db ', 0
+definedword db ' dd ', 0
 zero db '0',0
 t_times db 'times ',0
 space db ' ', 0
@@ -63,7 +63,7 @@ mov dword [rax*4+hashmap], r8d ;starting address of the lexeme string
 cmp byte [rsi+lexemetable], 0
 jnz mainloop
 
-lea rdi, [definebyte+1]
+lea rdi, [definedword+1]
 call print
 lea rdi, [zero]
 call println
@@ -89,7 +89,7 @@ mov rdi, rax
 call print
 lea rdi, [space]
 call print
-lea rdi, [definebyte]
+lea rdi, [definedword]
 call print
 lea rdi, [zero]
 call println
@@ -101,7 +101,7 @@ donotcallzero:
 
 xchg rbx, rdi
 
-lea rdi, [definebyte]
+lea rdi, [definedword]
 call print
 xchg rdi, rax
 call println

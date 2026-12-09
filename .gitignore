@@ -5,4 +5,5 @@
 *plang*
 build
 build/*
-lexemehasher/hash
+lexemehasher/hash*
+hash*
